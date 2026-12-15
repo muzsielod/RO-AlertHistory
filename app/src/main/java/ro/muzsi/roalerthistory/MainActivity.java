@@ -23,14 +23,15 @@ import android.widget.TextView;
  * If the OEM build blocks the component, the fallback explains what was detected.
  */
 public class MainActivity extends Activity {
-    // The AOSP module's installed package ID differs from the Java class namespace.
+    // Package ID verified on the Redmi device via dumpsys; class remains in the
+    // com.android.cellbroadcastreceiver Java namespace.
     private static final String[] CELL_BROADCAST_PACKAGES = {
+            "com.google.android.cellbroadcastreceiver",
             "com.android.cellbroadcastreceiver.module",
             "com.android.cellbroadcastreceiver"
     };
     private static final String HISTORY_ACTIVITY =
             "com.android.cellbroadcastreceiver.CellBroadcastListActivity";
-    private static final String IMPLICIT_HISTORY_ACTION = Intent.ACTION_MAIN;
 
     private String lastLaunchFailure = "Not attempted";
     private String packageDiagnostics = "";
@@ -45,7 +46,7 @@ public class MainActivity extends Activity {
         inspectCellBroadcastInstallation();
 
         for (String packageName : CELL_BROADCAST_PACKAGES) {
-            // Route 1: use the installed package ID with the AOSP activity class name.
+            // Route 1: use the installed package ID with the history activity class.
             Intent explicit = new Intent(Intent.ACTION_MAIN);
             explicit.addCategory(Intent.CATEGORY_DEFAULT);
             explicit.setComponent(new ComponentName(packageName, HISTORY_ACTIVITY));
@@ -57,7 +58,7 @@ public class MainActivity extends Activity {
                 lastLaunchFailure = packageName + " explicit: " + describeException(e);
             }
 
-            // Route 2: resolve the MAIN/DEFAULT entry point inside this package.
+            // Route 2: resolve a MAIN/DEFAULT entry point inside this package.
             Intent implicit = new Intent(Intent.ACTION_MAIN);
             implicit.addCategory(Intent.CATEGORY_DEFAULT);
             implicit.setPackage(packageName);
@@ -66,7 +67,7 @@ public class MainActivity extends Activity {
                 finish();
                 return;
             } catch (ActivityNotFoundException | SecurityException | IllegalArgumentException e) {
-                lastLaunchFailure += "\\n" + packageName + " implicit: " + describeException(e);
+                lastLaunchFailure += "\n" + packageName + " implicit: " + describeException(e);
             }
         }
 
@@ -78,20 +79,20 @@ public class MainActivity extends Activity {
         PackageManager pm = getPackageManager();
 
         for (String packageName : CELL_BROADCAST_PACKAGES) {
-            report.append("\\n\\nPackage ID: ").append(packageName);
+            report.append("\n\nPackage ID: ").append(packageName);
             try {
                 PackageInfo packageInfo = pm.getPackageInfo(
                         packageName,
                         PackageManager.GET_ACTIVITIES | PackageManager.GET_DISABLED_COMPONENTS);
-                report.append("\\nInstalled: yes");
-                report.append("\\nVersion: ").append(packageInfo.versionName == null
+                report.append("\nInstalled: yes");
+                report.append("\nVersion: ").append(packageInfo.versionName == null
                         ? "unknown" : packageInfo.versionName);
-                report.append("\\nDeclared activities: ")
+                report.append("\nDeclared activities: ")
                         .append(packageInfo.activities == null ? 0 : packageInfo.activities.length);
 
                 if (packageInfo.activities != null) {
                     for (ActivityInfo activity : packageInfo.activities) {
-                        report.append("\\n - ").append(activity.name)
+                        report.append("\n - ").append(activity.name)
                                 .append(" [exported=").append(activity.exported)
                                 .append(", enabled=").append(activity.enabled)
                                 .append(", target=").append(activity.targetActivity == null
@@ -100,9 +101,9 @@ public class MainActivity extends Activity {
                     }
                 }
             } catch (PackageManager.NameNotFoundException e) {
-                report.append("\\nInstalled: no");
+                report.append("\nInstalled: no");
             } catch (SecurityException e) {
-                report.append("\\nInstalled: inspection blocked: ").append(describeException(e));
+                report.append("\nInstalled: inspection blocked: ").append(describeException(e));
             }
         }
         packageDiagnostics = report.toString().trim();
