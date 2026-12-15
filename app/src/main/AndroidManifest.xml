@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Visibility only for the Android Cell Broadcast app; no runtime permissions. -->
+    <!-- Visibility only for the system Cell Broadcast package; no runtime permissions. -->
     <queries>
+        <package android:name="com.google.android.cellbroadcastreceiver" />
         <package android:name="com.android.cellbroadcastreceiver.module" />
         <package android:name="com.android.cellbroadcastreceiver" />
     </queries>
