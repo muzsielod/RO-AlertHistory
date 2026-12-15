@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No SMS, notification-listener, storage, location, or network permissions. -->
+    <!-- Visibility only for the Android Cell Broadcast app; no runtime permissions. -->
+    <queries>
+        <package android:name="com.android.cellbroadcastreceiver" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
