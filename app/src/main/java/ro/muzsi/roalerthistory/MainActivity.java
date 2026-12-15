@@ -71,10 +71,24 @@ public class MainActivity extends Activity {
         StringBuilder report = new StringBuilder();
         PackageManager pm = getPackageManager();
         try {
-            PackageInfo packageInfo = pm.getPackageInfo(CELL_BROADCAST_PACKAGE, 0);
+            PackageInfo packageInfo = pm.getPackageInfo(
+                    CELL_BROADCAST_PACKAGE,
+                    PackageManager.GET_ACTIVITIES | PackageManager.GET_DISABLED_COMPONENTS);
             report.append("Package: installed");
             report.append("\nVersion: ").append(packageInfo.versionName == null
                     ? "unknown" : packageInfo.versionName);
+            report.append("\nActivities declared: ")
+                    .append(packageInfo.activities == null ? 0 : packageInfo.activities.length);
+            if (packageInfo.activities != null) {
+                for (ActivityInfo activity : packageInfo.activities) {
+                    report.append("\\n - ").append(activity.name)
+                            .append(" [exported=").append(activity.exported)
+                            .append(", enabled=").append(activity.enabled)
+                            .append(", target=").append(activity.targetActivity == null
+                                    ? "none" : activity.targetActivity)
+                            .append("]");
+                }
+            }
         } catch (PackageManager.NameNotFoundException e) {
             report.append("Package: not found (").append(CELL_BROADCAST_PACKAGE).append(")");
             packageDiagnostics = report.toString();
