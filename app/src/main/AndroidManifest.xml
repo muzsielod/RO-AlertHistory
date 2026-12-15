@@ -3,6 +3,7 @@
 
     <!-- Visibility only for the Android Cell Broadcast app; no runtime permissions. -->
     <queries>
+        <package android:name="com.android.cellbroadcastreceiver.module" />
         <package android:name="com.android.cellbroadcastreceiver" />
     </queries>
 
