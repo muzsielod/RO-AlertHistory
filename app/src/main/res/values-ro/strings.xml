@@ -1,11 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Istoric RO-ALERT</string>
     <string name="widget_title">RO-ALERT</string>
     <string name="widget_icon_description">Pictogramă de avertizare RO-ALERT</string>
     <string name="widget_subtitle">Deschide istoricul alertelor</string>
     <string name="widget_description">Acces rapid la mesajele RO-ALERT primite</string>
-    <string name="fallback_title">Istoricul alertelor de urgență</string>
-    <string name="fallback_message">Telefonul nu permite deschiderea directă a istoricului prin această comandă rapidă. Deschide Setări, caută „Alerte de urgență wireless”, apoi alege „Istoricul alertelor de urgență”.</string>
-    <string name="open_wireless_settings">Deschide setările alertelor</string>
-    <string name="open_settings">Deschide Setări</string>
+    <string name="fallback_title">Scurtătura către istoric necesită diagnostic</string>
+    <string name="fallback_message">HyperOS nu a permis deschiderea ecranului standard Android pentru istoric. Încearcă din nou după actualizarea aplicației. Copiază diagnosticul și trimite-l dezvoltatorului pentru a identifica pachetul Cell Broadcast sau restricția specifică dispozitivului. Setările sunt doar o alternativă manuală; nu deschid direct istoricul.</string>
+    <string name="retry_history">Reîncearcă istoricul alertelor</string>
+    <string name="copy_diagnostics">Copiază diagnosticul</string>
+    <string name="open_settings">Deschide manual Setări</string>
 </resources>
