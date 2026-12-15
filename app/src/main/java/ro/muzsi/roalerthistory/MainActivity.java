@@ -23,7 +23,11 @@ import android.widget.TextView;
  * If the OEM build blocks the component, the fallback explains what was detected.
  */
 public class MainActivity extends Activity {
-    private static final String CELL_BROADCAST_PACKAGE = "com.android.cellbroadcastreceiver";
+    // The AOSP module's installed package ID differs from the Java class namespace.
+    private static final String[] CELL_BROADCAST_PACKAGES = {
+            "com.android.cellbroadcastreceiver.module",
+            "com.android.cellbroadcastreceiver"
+    };
     private static final String HISTORY_ACTIVITY =
             "com.android.cellbroadcastreceiver.CellBroadcastListActivity";
     private static final String IMPLICIT_HISTORY_ACTION = Intent.ACTION_MAIN;
@@ -40,28 +44,30 @@ public class MainActivity extends Activity {
     private void openNativeHistory() {
         inspectCellBroadcastInstallation();
 
-        // Route 1: the explicit component documented by the Android Open Source Project.
-        Intent explicit = new Intent(Intent.ACTION_MAIN);
-        explicit.addCategory(Intent.CATEGORY_DEFAULT);
-        explicit.setComponent(new ComponentName(CELL_BROADCAST_PACKAGE, HISTORY_ACTIVITY));
-        try {
-            startActivity(explicit);
-            finish();
-            return;
-        } catch (ActivityNotFoundException | SecurityException | IllegalArgumentException e) {
-            lastLaunchFailure = "Explicit component: " + describeException(e);
-        }
+        for (String packageName : CELL_BROADCAST_PACKAGES) {
+            // Route 1: use the installed package ID with the AOSP activity class name.
+            Intent explicit = new Intent(Intent.ACTION_MAIN);
+            explicit.addCategory(Intent.CATEGORY_DEFAULT);
+            explicit.setComponent(new ComponentName(packageName, HISTORY_ACTIVITY));
+            try {
+                startActivity(explicit);
+                finish();
+                return;
+            } catch (ActivityNotFoundException | SecurityException | IllegalArgumentException e) {
+                lastLaunchFailure = packageName + " explicit: " + describeException(e);
+            }
 
-        // Route 2: resolve the same documented MAIN/DEFAULT entry point within the package.
-        Intent implicit = new Intent(IMPLICIT_HISTORY_ACTION);
-        implicit.addCategory(Intent.CATEGORY_DEFAULT);
-        implicit.setPackage(CELL_BROADCAST_PACKAGE);
-        try {
-            startActivity(implicit);
-            finish();
-            return;
-        } catch (ActivityNotFoundException | SecurityException | IllegalArgumentException e) {
-            lastLaunchFailure += "\nImplicit package launch: " + describeException(e);
+            // Route 2: resolve the MAIN/DEFAULT entry point inside this package.
+            Intent implicit = new Intent(Intent.ACTION_MAIN);
+            implicit.addCategory(Intent.CATEGORY_DEFAULT);
+            implicit.setPackage(packageName);
+            try {
+                startActivity(implicit);
+                finish();
+                return;
+            } catch (ActivityNotFoundException | SecurityException | IllegalArgumentException e) {
+                lastLaunchFailure += "\\n" + packageName + " implicit: " + describeException(e);
+            }
         }
 
         showFallbackScreen();
@@ -70,42 +76,36 @@ public class MainActivity extends Activity {
     private void inspectCellBroadcastInstallation() {
         StringBuilder report = new StringBuilder();
         PackageManager pm = getPackageManager();
-        try {
-            PackageInfo packageInfo = pm.getPackageInfo(
-                    CELL_BROADCAST_PACKAGE,
-                    PackageManager.GET_ACTIVITIES | PackageManager.GET_DISABLED_COMPONENTS);
-            report.append("Package: installed");
-            report.append("\nVersion: ").append(packageInfo.versionName == null
-                    ? "unknown" : packageInfo.versionName);
-            report.append("\nActivities declared: ")
-                    .append(packageInfo.activities == null ? 0 : packageInfo.activities.length);
-            if (packageInfo.activities != null) {
-                for (ActivityInfo activity : packageInfo.activities) {
-                    report.append("\\n - ").append(activity.name)
-                            .append(" [exported=").append(activity.exported)
-                            .append(", enabled=").append(activity.enabled)
-                            .append(", target=").append(activity.targetActivity == null
-                                    ? "none" : activity.targetActivity)
-                            .append("]");
-                }
-            }
-        } catch (PackageManager.NameNotFoundException e) {
-            report.append("Package: not found (").append(CELL_BROADCAST_PACKAGE).append(")");
-            packageDiagnostics = report.toString();
-            return;
-        }
 
-        try {
-            ActivityInfo info = pm.getActivityInfo(
-                    new ComponentName(CELL_BROADCAST_PACKAGE, HISTORY_ACTIVITY), 0);
-            report.append("\nHistory activity: found");
-            report.append("\nExported: ").append(info.exported);
-            report.append("\nEnabled: ").append(info.enabled);
-        } catch (PackageManager.NameNotFoundException | SecurityException e) {
-            report.append("\nHistory activity: not visible or not found");
-            report.append("\nInspection error: ").append(describeException(e));
+        for (String packageName : CELL_BROADCAST_PACKAGES) {
+            report.append("\\n\\nPackage ID: ").append(packageName);
+            try {
+                PackageInfo packageInfo = pm.getPackageInfo(
+                        packageName,
+                        PackageManager.GET_ACTIVITIES | PackageManager.GET_DISABLED_COMPONENTS);
+                report.append("\\nInstalled: yes");
+                report.append("\\nVersion: ").append(packageInfo.versionName == null
+                        ? "unknown" : packageInfo.versionName);
+                report.append("\\nDeclared activities: ")
+                        .append(packageInfo.activities == null ? 0 : packageInfo.activities.length);
+
+                if (packageInfo.activities != null) {
+                    for (ActivityInfo activity : packageInfo.activities) {
+                        report.append("\\n - ").append(activity.name)
+                                .append(" [exported=").append(activity.exported)
+                                .append(", enabled=").append(activity.enabled)
+                                .append(", target=").append(activity.targetActivity == null
+                                        ? "none" : activity.targetActivity)
+                                .append("]");
+                    }
+                }
+            } catch (PackageManager.NameNotFoundException e) {
+                report.append("\\nInstalled: no");
+            } catch (SecurityException e) {
+                report.append("\\nInstalled: inspection blocked: ").append(describeException(e));
+            }
         }
-        packageDiagnostics = report.toString();
+        packageDiagnostics = report.toString().trim();
     }
 
     private void showFallbackScreen() {
