@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">RO-Alert History</string>
+    <string name="widget_title">RO-ALERT</string>
+    <string name="widget_icon_description">RO-Alert warning symbol</string>
+    <string name="widget_subtitle">Open alert history</string>
+    <string name="widget_description">One-tap access to received RO-Alert messages</string>
+    <string name="fallback_title">Emergency alert history</string>
+    <string name="fallback_message">This phone does not expose the direct history screen to the shortcut. Open Wireless emergency alerts in Settings, then choose Emergency alert history. Search Settings for “wireless emergency alerts” if needed.</string>
+    <string name="open_wireless_settings">Open wireless alert settings</string>
+    <string name="open_settings">Open Settings</string>
+</resources>

@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Istoric RO-ALERT</string>
+    <string name="widget_title">RO-ALERT</string>
+    <string name="widget_icon_description">Pictogramă de avertizare RO-ALERT</string>
+    <string name="widget_subtitle">Deschide istoricul alertelor</string>
+    <string name="widget_description">Acces rapid la mesajele RO-ALERT primite</string>
+    <string name="fallback_title">Istoricul alertelor de urgență</string>
+    <string name="fallback_message">Telefonul nu permite deschiderea directă a istoricului prin această comandă rapidă. Deschide Setări, caută „Alerte de urgență wireless”, apoi alege „Istoricul alertelor de urgență”.</string>
+    <string name="open_wireless_settings">Deschide setările alertelor</string>
+    <string name="open_settings">Deschide Setări</string>
+</resources>
